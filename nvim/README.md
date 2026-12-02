@@ -87,13 +87,6 @@ Manual `:wqa` succeeds when the saved result is changed and has no conflict mark
 Aborting does not undo any earlier explicit `:write`.
 Ordinary `nvim -d` sessions are unaffected.
 
-Regression tests (Neovim and Python 3 required; the jj integration test is skipped
-when jj is unavailable, and the rendered-color test needs optional Python `msgpack`):
-
-```sh
-python3 -B -m unittest discover -s nvim/tests -v
-```
-
 ## C/C++ projects
 
 `clangd` needs a compilation database to resolve includes and flags. Without one

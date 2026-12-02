@@ -1,10 +1,7 @@
 local augroup = vim.api.nvim_create_augroup
 local aucmd = vim.api.nvim_create_autocmd
 local group = augroup("Lsp", { clear = true })
-
-local function is_roslyn_client(client)
-  return client and (client.name == "roslyn" or client.name == "roslyn-ls" or client.name == "roslyn_ls")
-end
+local is_roslyn_client = require("plugins.lsp.common").is_roslyn_client
 
 local function set_inlay_hints(enabled)
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
@@ -42,11 +39,21 @@ aucmd("LspAttach", {
 
     if is_roslyn_client(client) then
       vim.keymap.set("n", "<leader>cxd", function()
-        local cwd = vim.fn.getcwd()
-        local cmd = string.format("find %s -type d \\( -name bin -o -name obj \\) -exec rm -rf {} +", vim.fn.shellescape(cwd))
-        vim.fn.system(cmd)
-        print("Deleted all bin/ and obj/ folders under " .. cwd)
-      end, { desc = "Dotnet - clean bin/ obj/" })
+        local root = vim.fs.root(bufnr, function(name) return name:match("%.slnx?$") or name:match("%.csproj$") end)
+        if not root then
+          vim.notify("No .sln or .csproj found", vim.log.levels.WARN)
+          return
+        end
+        if vim.fn.confirm("Delete all bin/ and obj/ folders under " .. root .. "?", "&Yes\n&No", 2) ~= 1 then return end
+
+        local result =
+          vim.system({ "find", root, "-type", "d", "(", "-name", "bin", "-o", "-name", "obj", ")", "-prune", "-exec", "rm", "-rf", "{}", "+" }):wait()
+        if result.code ~= 0 then
+          vim.notify(result.stderr, vim.log.levels.ERROR)
+          return
+        end
+        print("Deleted all bin/ and obj/ folders under " .. root)
+      end, { buffer = bufnr, desc = "Dotnet - clean bin/ obj/" })
 
       if not vim.b[bufnr].roslyn_auto_insert_attached then
         aucmd("InsertCharPre", {
@@ -58,7 +65,7 @@ aucmd("LspAttach", {
             if vim.api.nvim_get_current_buf() ~= bufnr then return end
 
             vim.defer_fn(function()
-              local active = vim.lsp.get_clients({ bufnr = bufnr })[1]
+              local active = vim.iter(vim.lsp.get_clients({ bufnr = bufnr })):find(is_roslyn_client)
               if not active then return end
 
               local row, col = unpack(vim.api.nvim_win_get_cursor(0))

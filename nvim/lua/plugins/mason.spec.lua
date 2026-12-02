@@ -5,10 +5,9 @@ return {
       ui = {
         border = "rounded",
       },
-      registries = {
-        "github:mason-org/mason-registry",
-        "github:Crashdummyy/mason-registry",
-      },
+      -- Third-party registry, only needed for roslyn.
+      registries = vim.fn.executable("dotnet") == 1 and { "github:mason-org/mason-registry", "github:Crashdummyy/mason-registry" }
+        or { "github:mason-org/mason-registry" },
     },
   },
   {
@@ -46,7 +45,6 @@ return {
         "codespell",
         "prettierd",
         "ruff",
-        "stylua",
         "shfmt",
         "yamlfmt",
 

@@ -1,6 +1,6 @@
 local M = {}
 
-local function is_roslyn_client(client)
+function M.is_roslyn_client(client)
   return client and (client.name == "roslyn" or client.name == "roslyn-ls" or client.name == "roslyn_ls")
 end
 
@@ -16,7 +16,7 @@ M.on_attach = function(client, bufnr)
   end
 
   -- TODO: remove this when Neovim/Roslyn document_color lifecycle race is fixed upstream.
-  if vim.bo[bufnr].filetype == "razor" and is_roslyn_client(client) then
+  if vim.bo[bufnr].filetype == "razor" and M.is_roslyn_client(client) then
     pcall(vim.lsp.document_color.enable, false, { bufnr = bufnr })
   end
 end

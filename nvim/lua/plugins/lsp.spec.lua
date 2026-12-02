@@ -14,6 +14,10 @@ local function rename_file()
 
     local new_name = vim.fs.normalize(vim.fn.fnamemodify(input, ":p"))
     if new_name == old_name then return end
+    if vim.uv.fs_stat(new_name) or vim.fn.bufloaded(new_name) == 1 then
+      vim.notify(new_name .. " already exists", vim.log.levels.ERROR)
+      return
+    end
 
     local clients = vim.lsp.get_clients({ bufnr = bufnr })
     local params = {
@@ -149,14 +153,9 @@ return {
       })
 
       -- Swift / Xcode
+      -- Swift only: lspconfig's default also covers c/cpp/objc, which clangd handles.
       vim.lsp.config("sourcekit", {
-        cmd = { "xcrun", "sourcekit-lsp" },
-        root = function(filename)
-          return vim.fs.root(filename, { "buildServer.json", "Package.swift", ".git" })
-            or vim.fs.root(filename, function(name)
-              return name:match("%.xcodeproj$") or name:match("%.xcworkspace$")
-            end)
-        end,
+        filetypes = { "swift" },
       })
 
       -- PowerShell — point at the mason-installed bundle (no automatic_enable to set it).
@@ -182,6 +181,7 @@ return {
         "pylsp",
         "qmlls",
         "rust_analyzer",
+        "sourcekit",
         "sqls",
         "tailwindcss",
         "taplo",
