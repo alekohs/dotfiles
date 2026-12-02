@@ -127,6 +127,46 @@ clang-format -style=llvm -dump-config > .clang-format
 `CMakeLists.txt` is handled by `neocmakelsp`, including formatting — no separate
 formatter needed.
 
+## SQL with sqls
+
+`sqls` is installed by Mason (only when `go` is available) and enabled for `*.sql`
+buffers with default settings. It provides completion and hover only after it has a
+database connection. Without one, nothing happens. Formatting and linting come from
+`sqlfluff` and work without a connection.
+
+Connections are read from `~/.config/sqls/config.yml`. It is not part of the
+dotfiles because it contains credentials:
+
+```yaml
+lowercaseKeywords: false
+connections:
+  - alias: local_pg
+    driver: postgresql
+    dataSourceName: host=127.0.0.1 port=5432 user=postgres password=secret dbname=app sslmode=disable
+  - alias: local_mysql
+    driver: mysql
+    dataSourceName: root:secret@tcp(127.0.0.1:3306)/app
+  - alias: local_sqlite
+    driver: sqlite3
+    dataSourceName: /path/to/app.db
+  - alias: local_mssql
+    driver: mssql
+    dataSourceName: sqlserver://sa:secret@localhost:1433?database=app
+```
+
+The first connection is used by default. After editing the file, restart the
+server with `:lsp restart sqls` (or reopen Neovim), then check that it is attached with
+`:checkhealth vim.lsp`.
+
+In a SQL buffer, `<leader>ca` (code action) shows the sqls commands:
+
+| Command | Action |
+| --- | --- |
+| Execute Query | Runs the statement under the cursor, or the Visual selection, and shows the result |
+| Show Connections / Switch Connections | Lists or switches between `alias` entries |
+| Show Databases / Switch Database | Lists or switches databases on the current connection |
+| Show Schemas | Lists schemas |
+
 ## Markdown preview over SSH
 
 `<leader>mp` starts the browser preview (`markdown-preview.nvim`) on port 8421
