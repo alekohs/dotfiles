@@ -50,6 +50,7 @@ return {
           { mode = { "n", "x" }, keys = "<Leader>s", desc = "+search" },
           { mode = { "n", "x" }, keys = "<Leader>u", desc = "+ui" },
           { mode = "n", keys = "<Leader>uh", desc = "Toggle inlay hints (focus mode)" },
+          { mode = { "n", "x" }, keys = "<Leader>v", desc = "+multicursor" },
           { mode = { "n", "x" }, keys = "<Leader>w", desc = "+windows" },
           { mode = { "n", "x" }, keys = "<Leader>x", desc = "+diagnostics/quickfix" },
           { mode = "n", keys = "[", desc = "+prev" },

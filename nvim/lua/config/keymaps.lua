@@ -24,6 +24,26 @@ vim.keymap.set("n", "<C-u>", "<C-u>zz", { noremap = true, silent = true, desc = 
 -- Editing
 vim.keymap.set({ "i", "c" }, "<C-BS>", "<C-w>", { noremap = true, desc = "Delete word backward" })
 
+vim.keymap.set("n", "<Esc>", function()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Clear multicursors" })
+
+-- Multicursor menu: each entry shows the built-in key it runs
+local multicursor_mappings = {
+  { mode = "n", key = "Q", rhs = "Q", desc = "Q: add/remove cursor" },
+  { mode = "x", key = "Q", rhs = "Q", desc = "Q: cursor on each line" },
+  { mode = "n", key = "*", rhs = "zq*", desc = "zq*: cursor on every word match" },
+  { mode = "n", key = "=", rhs = "q=", desc = "q=: toggle follow mode" },
+  { mode = "n", key = "]", rhs = "]C", desc = "]C: next cursor" },
+  { mode = "n", key = "[", rhs = "[C", desc = "[C: previous cursor" },
+  { mode = "n", key = "r", rhs = "gQ", desc = "gQ: restore cursors" },
+  { mode = "n", key = "n", rhs = "g<C-a>", desc = "g C-a: number the cursors" },
+}
+
+for _, map in ipairs(multicursor_mappings) do
+  vim.keymap.set(map.mode, "<leader>v" .. map.key, map.rhs, { desc = map.desc, remap = true })
+end
+
 -- Tabs
 vim.keymap.set("n", "<leader><tab>o", "<CMD>tabonly<CR>", { desc = "Close Other tabs" })
 vim.keymap.set("n", "<leader><tab>l", "<CMD>tablast<CR>", { desc = "Last tab" })

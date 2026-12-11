@@ -46,19 +46,23 @@ aucmd("LspAttach", {
         end
         if vim.fn.confirm("Delete all bin/ and obj/ folders under " .. root .. "?", "&Yes\n&No", 2) ~= 1 then return end
 
-        local result =
-          vim.system({ "find", root, "-type", "d", "(", "-name", "bin", "-o", "-name", "obj", ")", "-prune", "-exec", "rm", "-rf", "{}", "+" }):wait()
-        if result.code ~= 0 then
-          vim.notify(result.stderr, vim.log.levels.ERROR)
-          return
-        end
-        print("Deleted all bin/ and obj/ folders under " .. root)
+        vim.system(
+          { "find", root, "-type", "d", "(", "-name", "bin", "-o", "-name", "obj", ")", "-prune", "-exec", "rm", "-rf", "{}", "+" },
+          {},
+          vim.schedule_wrap(function(result)
+            if result.code ~= 0 then
+              vim.notify(result.stderr, vim.log.levels.ERROR)
+              return
+            end
+            print("Deleted all bin/ and obj/ folders under " .. root)
+          end)
+        )
       end, { buffer = bufnr, desc = "Dotnet - clean bin/ obj/" })
 
       if not vim.b[bufnr].roslyn_auto_insert_attached then
         aucmd("InsertCharPre", {
           desc = "Roslyn auto insert",
-          buffer = bufnr,
+          buf = bufnr,
           callback = function()
             local char = vim.v.char
             if char ~= "/" then return end
@@ -70,7 +74,7 @@ aucmd("LspAttach", {
 
               local row, col = unpack(vim.api.nvim_win_get_cursor(0))
               local params = {
-                _vs_textDocument = { uri = vim.uri_from_bufnr(bufnr) },
+                _vs_textDocument = { uri = vim.uri.from_buf(bufnr) },
                 _vs_position = { line = row - 1, character = col },
                 _vs_ch = char,
                 _vs_options = {

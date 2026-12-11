@@ -51,7 +51,7 @@ autocmd("TextYankPost", {
   group = group,
   desc = "Highlight on yank",
   pattern = "*",
-  callback = function() vim.hl.on_yank() end,
+  callback = function() vim.hl.hl_op() end,
 })
 
 -- Enable treesitter highlighting for all filetypes except ones with conflicting built-in syntax
@@ -70,8 +70,9 @@ autocmd("FileType", {
     else
       local ok, nts = pcall(require, "nvim-treesitter")
       if ok and nts.install and require("nvim-treesitter.parsers")[lang] then
-        nts.install({ lang }):wait(30000)
-        pcall(vim.treesitter.start, args.buf)
+        nts.install({ lang }):await(vim.schedule_wrap(function()
+          if vim.api.nvim_buf_is_valid(args.buf) then pcall(vim.treesitter.start, args.buf) end
+        end))
       end
     end
   end,

@@ -23,8 +23,8 @@ local function rename_file()
     local params = {
       files = {
         {
-          oldUri = vim.uri_from_fname(old_name),
-          newUri = vim.uri_from_fname(new_name),
+          oldUri = vim.uri.from_fname(old_name),
+          newUri = vim.uri.from_fname(new_name),
         },
       },
     }

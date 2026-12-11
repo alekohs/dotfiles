@@ -381,7 +381,7 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "BufEnter" }, {
     group = group,
-    buffer = state.result,
+    buf = state.result,
     callback = function()
       highlight_conflicts()
       vim.cmd("redrawstatus")
