@@ -184,7 +184,7 @@ return {
         "sourcekit",
         "sqls",
         "tailwindcss",
-        "taplo",
+        "tombi",
         "ts_ls",
         "vimls",
         "yamlls",

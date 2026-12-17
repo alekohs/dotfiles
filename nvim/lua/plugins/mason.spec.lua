@@ -28,7 +28,7 @@ return {
         "markdown-oxide",
         { "neocmakelsp", condition = function() return vim.fn.executable("cmake") == 1 end },
         "yaml-language-server",
-        "taplo",
+        "tombi",
         "rust-analyzer",
         "tailwindcss-language-server",
         "typescript-language-server",
