@@ -120,10 +120,10 @@ if status is-interactive
         set -g __ak_stale 1
     end
     if functions -q fzf_configure_bindings
-        fzf_configure_bindings --git_log=\cl --git_status=\cg --history=\cr --variables=\cv --processes=\cp --directory=\cf
+        fzf_configure_bindings --git_log=\e\co --git_status=\e\cs --history=\cr --variables=\e\cv --processes=\e\cp --directory=\ct
     end
-    bind -M insert ctrl-alt-j _jj_pick_revision
-    bind -M default ctrl-alt-j _jj_pick_revision
+    bind -M insert ctrl-alt-r _jj_pick_revision
+    bind -M default ctrl-alt-r _jj_pick_revision
 
     # function fish_user_key_bindings
     #   bind \cs "tmux switch-client -t $(tmux ls | fzf | cut -d: -f1)"
