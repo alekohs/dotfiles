@@ -2,25 +2,17 @@
 [signing]
 behavior = "own"
 backend = "ssh"
-key = ""
+# key = ""
 
 # COMMON
 [aliases]
-describe-from = [
-  "util",
-  "exec",
-  "--",
-  "fish",
-  "-c",
-  '''
-  set -l base main
-  set -q argv[2]; and set base $argv[2]
-  jj describe -m (jj log -r "$base..$argv[1]" --reversed --no-graph -T 'if(description, "- " ++ description.first_line() ++ "\n")' | string collect)
-  ''',
-]
 bl = ["bookmark", "list"]
 bc = ["bookmark", "create"]
+bcp = ["bookmark", "create", "-r", "@-"]
 bd = ["bookmark", "delete"]
+
+c = ["commit"]
+cm = ["commit", "-m"]
 
 tug = ["bookmark", "move", "--from", "closest_bookmark(@-)", "--to", "@-"]
 tugn = ["bookmark", "move", "--from", "closest_bookmark(@-)", "--to", "@"]
@@ -50,12 +42,8 @@ retrunk = [
 # git commands
 f = ["git", "fetch"]
 p = ["git", "push"]
-pc = [
-  "git",
-  "push",
-  "--change",
-  "@-",
-] # push current cahnges and auto naming the bookmark
+pb = ["git", "push", "-b"]
+pc = [ "git", "push", "--change", "@-"] # push current cahnges and auto naming the bookmark
 
 # workspaces
 w = ["workspace"]
@@ -67,7 +55,7 @@ opl = ["op", "log"]
 
 [revsets]
 git-sign-on-push = "~signed() & mine()"
-log ="builtin_log() | ancestors(trunk(), 10)"
+log = "builtin_log() | ancestors(trunk(), 10)"
 
 [revset-aliases]
 "closest_bookmark(to)" = "heads(::to & bookmarks())"
@@ -79,43 +67,6 @@ log ="builtin_log() | ancestors(trunk(), 10)"
 
 [template-aliases]
 "format_timestamp(timestamp)" = "timestamp.ago()"
-
-[ui]
-diff-formatter = [
-  "difft",
-  "--color=always",
-  "--width=$width",
-  "$left",
-  "$right",
-]
-merge-editor = "nvimdiff3"
-
-[merge-tools.nvimdiff3]
-program = "nvim"
-merge-args = [
-  "--cmd",
-  "let g:nvim_merge = 1",
-  "-d",
-  "$output",
-  "-M",
-  "$left",
-  "$base",
-  "$right",
-  "-c",
-  "lua require('config.merge').setup()",
-]
-merge-tool-edits-conflict-markers = true
-conflict-marker-style = "git"
-
-[merge-tools.difft-inline]
-program = "difft"
-diff-args = [
-  "--color=always",
-  "--display=inline",
-  "--width=$width",
-  "$left",
-  "$right",
-]
 
 [lazyjj]
 highlight-color = "black"

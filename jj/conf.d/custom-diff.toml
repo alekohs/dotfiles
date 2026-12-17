@@ -1,0 +1,36 @@
+[ui]
+diff-formatter = [
+  "difft",
+  "--color=always",
+  "--width=$width",
+  "$left",
+  "$right",
+]
+merge-editor = "nvimdiff3"
+
+[merge-tools.nvimdiff3]
+program = "nvim"
+merge-args = [
+  "--cmd",
+  "let g:nvim_merge = 1",
+  "-d",
+  "$output",
+  "-M",
+  "$left",
+  "$base",
+  "$right",
+  "-c",
+  "lua require('config.merge').setup()",
+]
+merge-tool-edits-conflict-markers = true
+conflict-marker-style = "git"
+
+[merge-tools.difft-inline]
+program = "difft"
+diff-args = [
+  "--color=always",
+  "--display=inline",
+  "--width=$width",
+  "$left",
+  "$right",
+]

@@ -43,7 +43,7 @@ install: ## Copy APP=<folder> to ~/.config
 
 copy: ## Copy ~/.config/APP=<folder> into repo
 	mkdir -p "./$(APP)"
-	rsync -a "${HOME}/.config/$(APP)/" ./$(APP)/
+	rsync -a --exclude 'conf.d/local.toml' --exclude 'repos/' "${HOME}/.config/$(APP)/" ./$(APP)/
 
 configure-mac: brew ## Install and configure mac for the first time
 	@echo 'Copy aerospace'

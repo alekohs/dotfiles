@@ -1,0 +1,28 @@
+[aliases]
+describe-from = [
+  "util",
+  "exec",
+  "--",
+  "fish",
+  "-c",
+  '''
+  set -l base main
+  set -q argv[2]; and set base $argv[2]
+  jj describe -m (jj log -r "$base..$argv[1]" --reversed --no-graph -T 'if(description, "- " ++ description.first_line() ++ "\n")' | string collect)
+  ''',
+]
+
+# push the closest bookmark by name, also when it is new on the remote
+pn = [
+  "util",
+  "exec",
+  "--",
+  "fish",
+  "-c",
+  '''
+  set -l names (jj log -r 'closest_bookmark(@)' --no-graph -T 'local_bookmarks.map(|b| b.name()).join("\n") ++ "\n"')
+  test (count $names) -eq 1; or begin; echo "Expected one bookmark, found: $names" >&2; return 1; end
+  jj git push -b $names[1] $argv
+  ''',
+  "--",
+]
